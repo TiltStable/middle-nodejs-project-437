@@ -13,20 +13,36 @@
 
 ## Стек
 
-- JavaScript
+- JavaScript (ESM), [Fastify](https://fastify.dev/) 5, [node-postgres](https://node-postgres.com/) (pg)
+- Тесты: [Vitest](https://vitest.dev/); линтер: [oxc](https://oxc.rs/) (oxlint + oxfmt)
+- PostgreSQL 18 (в разработке — Docker-контейнер)
 
 ## Установка
 
-<!-- Опишите установку: клонирование, зависимости, переменные окружения -->
+Требуется Node.js >= 22 и доступный PostgreSQL. Подключение к базе и порт
+приложения берутся из переменных окружения `DATABASE_URL` и `PORT`
+(можно держать в локальном `.env`).
 
 ```bash
 git clone https://github.com/TiltStable/middle-nodejs-project-437.git
 cd middle-nodejs-project-437
+make install
 ```
 
 ## Использование
 
-<!-- Добавьте примеры запуска и запись asciinema — именно это смотрит работодатель -->
+```bash
+# Запуск: сервер слушает 0.0.0.0 на порту из PORT (по умолчанию 8080)
+make start
+
+# Проверка живости (не зависит от базы)
+curl http://localhost:8080/api/health
+# {"status":"ok"}
+
+# Линтер и тесты
+make lint
+make test
+```
 
 ---
 

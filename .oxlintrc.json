@@ -1,0 +1,6 @@
+{
+  "categories": {
+    "correctness": "error"
+  },
+  "plugins": ["unicorn", "import", "promise", "node", "vitest"]
+}

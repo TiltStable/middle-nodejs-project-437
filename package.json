@@ -1,0 +1,23 @@
+{
+  "name": "@hexlet/code",
+  "version": "1.0.0",
+  "description": "HTTP API for a PC parts online store (Hexlet middle-nodejs project)",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "lint": "oxlint --deny-warnings src tests && oxfmt --check src tests",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "fastify": "^5.12.0",
+    "pg": "^8.23.0"
+  },
+  "devDependencies": {
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
+    "vitest": "^5.1.2"
+  }
+}
