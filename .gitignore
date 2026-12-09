@@ -3,5 +3,4 @@ coverage/
 .env
 MEMORY.md
 *.log
-public/assets/
-public/index.html
+public/

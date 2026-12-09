@@ -1,0 +1,9 @@
+.git
+node_modules
+tmp
+public
+.env
+MEMORY.md
+*.log
+coverage
+contract

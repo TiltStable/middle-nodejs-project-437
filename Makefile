@@ -8,6 +8,7 @@ install:
 setup: install
 
 build:
+	npm run build
 
 start:
 	npm start

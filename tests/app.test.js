@@ -1,10 +1,21 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import createApp from '../src/app.js';
+import { createStaticDirFixture } from './helpers.js';
+
+let staticDir;
+
+beforeEach(() => {
+  staticDir = createStaticDirFixture();
+});
+
+afterEach(() => {
+  staticDir.cleanup();
+});
 
 describe('health endpoint', () => {
   it('answers 200 with {"status": "ok"} without touching the database', async () => {
-    const app = createApp(null, { logger: false });
+    const app = createApp(null, { logger: false, publicDir: staticDir.dir });
 
     const response = await app.inject({ method: 'GET', url: '/api/health' });
 
@@ -21,7 +32,7 @@ describe('health endpoint', () => {
           throw new Error('health must not query the pool');
         },
       },
-      { logger: false },
+      { logger: false, publicDir: staticDir.dir },
     );
 
     const response = await app.inject({ method: 'GET', url: '/api/health' });
