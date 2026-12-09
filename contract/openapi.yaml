@@ -1,0 +1,671 @@
+openapi: 3.0.0
+info:
+  title: Online Store API
+  version: 0.0.0
+tags: []
+paths:
+  /api/categories:
+    get:
+      operationId: Categories_list
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+  /api/health:
+    get:
+      operationId: Health_health
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+  /api/me:
+    get:
+      operationId: Me_me
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedProblem'
+  /api/orders:
+    post:
+      operationId: Orders_create
+      parameters: []
+      responses:
+        '201':
+          description: The request has succeeded and a new resource has been created as a result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: '#/components/schemas/ValidationErrorProblem'
+                  - $ref: '#/components/schemas/AddressRequiredProblem'
+                  - $ref: '#/components/schemas/UnavailableItemsProblem'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedProblem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrderRequest'
+    get:
+      operationId: Orders_list
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Order'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedProblem'
+  /api/orders/{orderId}:
+    get:
+      operationId: OrderById_get
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFoundProblem'
+  /api/products:
+    get:
+      operationId: Products_list
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+          explode: false
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+          explode: false
+        - name: priceMin
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+          explode: false
+        - name: priceMax
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+          explode: false
+        - name: available
+          in: query
+          required: false
+          schema:
+            type: boolean
+          explode: false
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            default: 1
+          explode: false
+        - name: perPage
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 48
+            default: 6
+          explode: false
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductPage'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorProblem'
+  /api/products/{productId}:
+    get:
+      operationId: ProductById_get
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFoundProblem'
+  /api/promos:
+    get:
+      operationId: Promos_list
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Promo'
+  /api/session:
+    post:
+      operationId: Session_login
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorProblem'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvalidCredentialsProblem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+    delete:
+      operationId: Session_logout
+      parameters: []
+      responses:
+        '204':
+          description: There is no content to send for this request, but the headers may be useful.
+  /api/users:
+    post:
+      operationId: Users_signup
+      parameters: []
+      responses:
+        '201':
+          description: The request has succeeded and a new resource has been created as a result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorProblem'
+        '409':
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmailTakenProblem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+components:
+  schemas:
+    AddressRequiredProblem:
+      type: object
+      required:
+        - status
+        - type
+        - title
+      properties:
+        status:
+          type: number
+          enum:
+            - 400
+        type:
+          type: string
+          enum:
+            - /problems/address-required
+        title:
+          type: string
+        detail:
+          type: string
+    CartItem:
+      type: object
+      required:
+        - productId
+        - quantity
+      properties:
+        productId:
+          type: string
+        quantity:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 99
+    Category:
+      type: object
+      required:
+        - id
+        - slug
+        - name
+      properties:
+        id:
+          type: string
+        slug:
+          type: string
+        name:
+          type: string
+    CreateOrderRequest:
+      type: object
+      required:
+        - items
+        - shipping
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartItem'
+          minItems: 1
+        shipping:
+          $ref: '#/components/schemas/ShippingDetails'
+    Credentials:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 6
+    EmailTakenProblem:
+      type: object
+      required:
+        - status
+        - type
+        - title
+      properties:
+        status:
+          type: number
+          enum:
+            - 409
+        type:
+          type: string
+          enum:
+            - /problems/email-taken
+        title:
+          type: string
+        detail:
+          type: string
+    HealthResponse:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - ok
+    InternalErrorProblem:
+      type: object
+      required:
+        - status
+        - type
+        - title
+      properties:
+        status:
+          type: number
+          enum:
+            - 500
+        type:
+          type: string
+          enum:
+            - /problems/internal-error
+        title:
+          type: string
+        detail:
+          type: string
+    InvalidCredentialsProblem:
+      type: object
+      required:
+        - status
+        - type
+        - title
+      properties:
+        status:
+          type: number
+          enum:
+            - 401
+        type:
+          type: string
+          enum:
+            - /problems/invalid-credentials
+        title:
+          type: string
+        detail:
+          type: string
+    Money:
+      type: object
+      required:
+        - amount
+        - currency
+      properties:
+        amount:
+          type: integer
+          format: int32
+        currency:
+          type: string
+          enum:
+            - RUB
+    NotFoundProblem:
+      type: object
+      required:
+        - status
+        - type
+        - title
+      properties:
+        status:
+          type: number
+          enum:
+            - 404
+        type:
+          type: string
+          enum:
+            - /problems/not-found
+        title:
+          type: string
+        detail:
+          type: string
+    Order:
+      type: object
+      required:
+        - id
+        - status
+        - items
+        - shipping
+        - total
+        - createdAt
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+          enum:
+            - paid
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+        shipping:
+          $ref: '#/components/schemas/ShippingDetails'
+        total:
+          $ref: '#/components/schemas/Money'
+        createdAt:
+          type: string
+          format: date-time
+    OrderItem:
+      type: object
+      required:
+        - productId
+        - productName
+        - priceAtPurchase
+        - quantity
+      properties:
+        productId:
+          type: string
+        productName:
+          type: string
+        priceAtPurchase:
+          $ref: '#/components/schemas/Money'
+        quantity:
+          type: integer
+          format: int32
+    PageMeta:
+      type: object
+      required:
+        - page
+        - perPage
+        - total
+        - totalPages
+      properties:
+        page:
+          type: integer
+          format: int32
+        perPage:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int32
+        totalPages:
+          type: integer
+          format: int32
+    ProblemFields:
+      type: object
+      required:
+        - title
+      properties:
+        title:
+          type: string
+        detail:
+          type: string
+    Product:
+      type: object
+      required:
+        - id
+        - slug
+        - name
+        - description
+        - price
+        - categoryId
+        - available
+      properties:
+        id:
+          type: string
+        slug:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          $ref: '#/components/schemas/Money'
+        categoryId:
+          type: string
+        imageUrl:
+          type: string
+        available:
+          type: boolean
+    ProductPage:
+      type: object
+      required:
+        - items
+        - meta
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+        meta:
+          $ref: '#/components/schemas/PageMeta'
+    Promo:
+      type: object
+      required:
+        - id
+        - title
+        - text
+        - product
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        text:
+          type: string
+        product:
+          $ref: '#/components/schemas/Product'
+    ShippingDetails:
+      type: object
+      required:
+        - method
+        - recipientName
+        - phone
+      properties:
+        method:
+          type: string
+        recipientName:
+          type: string
+        phone:
+          type: string
+        address:
+          type: string
+    UnauthorizedProblem:
+      type: object
+      required:
+        - status
+        - type
+        - title
+      properties:
+        status:
+          type: number
+          enum:
+            - 401
+        type:
+          type: string
+          enum:
+            - /problems/unauthorized
+        title:
+          type: string
+        detail:
+          type: string
+    UnavailableItemsProblem:
+      type: object
+      required:
+        - status
+        - type
+        - title
+        - unavailableProductIds
+      properties:
+        status:
+          type: number
+          enum:
+            - 400
+        type:
+          type: string
+          enum:
+            - /problems/unavailable-items
+        title:
+          type: string
+        detail:
+          type: string
+        unavailableProductIds:
+          type: array
+          items:
+            type: string
+    User:
+      type: object
+      required:
+        - id
+        - email
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+    ValidationErrorProblem:
+      type: object
+      required:
+        - status
+        - type
+        - title
+      properties:
+        status:
+          type: number
+          enum:
+            - 400
+        type:
+          type: string
+          enum:
+            - /problems/validation-error
+        title:
+          type: string
+        detail:
+          type: string
