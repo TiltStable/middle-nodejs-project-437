@@ -1,0 +1,21 @@
+name: deploy
+
+# Render's GitHub webhook is not provisioned for services created through
+# the public API, so the push itself does not reach Render. This job keeps
+# the course contract — a push to main produces a fresh deploy.
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render deploy
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+        run: |
+          curl -sf -X POST \
+            -H "Authorization: Bearer $RENDER_API_KEY" \
+            "https://api.render.com/v1/services/srv-dce56c7lot8c73930430/deploys"
