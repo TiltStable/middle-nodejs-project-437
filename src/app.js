@@ -34,15 +34,6 @@ export default (pool, options = {}) => {
 
   app.get('/api/health', async () => ({ status: 'ok' }));
 
-  // TEMPORARY monitoring probe (removed right after the collector check):
-  // the demo-credentials conn string must appear as postgres://[redacted]
-  // in the collector event, with no raw 'password@dpg-host' left anywhere
-  app.get('/api/boom-monitoring-probe', async () => {
-    throw new Error(
-      'PROBE-BOOM-4578: DB postgres://postgres:password@dpg-host/probe_db creds must be redacted',
-    );
-  });
-
   registerCatalogRoutes(app, pool);
   registerAuthRoutes(app, pool);
   registerOrdersRoutes(app, pool);
