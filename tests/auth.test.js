@@ -265,4 +265,17 @@ describe('session lifecycle (me / logout)', () => {
 
     await expect(findActiveSession(flakyDb, 'dead-token')).resolves.toBeNull();
   });
+
+  it('answers 401 before touching the pool when no cookie is present', async () => {
+    // Tripwire for the route ordering: even a broken (null) database must
+    // answer the canonical anonymous problem
+    const stublessApp = createApp(null, { logger: false, publicDir: staticDir.dir });
+
+    const response = await stublessApp.inject({ method: 'GET', url: '/api/me' });
+
+    expect(response.statusCode).toBe(401);
+    expect(response.json().type).toBe('/problems/unauthorized');
+
+    await stublessApp.close();
+  });
 });
