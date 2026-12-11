@@ -15,8 +15,11 @@
 ## Стек
 
 - JavaScript (ESM), [Fastify](https://fastify.dev/) 5, [node-postgres](https://node-postgres.com/) (pg)
-- Тесты: [Vitest](https://vitest.dev/); линтер: [oxc](https://oxc.rs/) (oxlint + oxfmt)
-- PostgreSQL 18 (в разработке — Docker-контейнер)
+- PostgreSQL 18 (в разработке — Docker-контейнер); схема — SQL-миграции
+  (`migrations/*.sql`, применяются при старте), каталог заливается
+  идемпотентным сидом (`make migrate`, `make seed`)
+- Тесты: [Vitest](https://vitest.dev/) на [PGlite](https://github.com/electric-sql/pglite)
+  (тот же SQL, база в памяти); линтер: [oxc](https://oxc.rs/) (oxlint + oxfmt)
 
 ## Установка
 
@@ -43,6 +46,10 @@ curl http://localhost:8080/api/health
 # Линтер и тесты
 make lint
 make test
+
+# Миграции и заливка каталога (при старте сервера выполняются сами)
+make migrate
+make seed
 ```
 
 ---

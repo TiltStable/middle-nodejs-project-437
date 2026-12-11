@@ -8,8 +8,9 @@ import { notFoundProblem, registerErrorHandler } from './errors.js';
 import { registerCatalogRoutes } from './routes/catalog.js';
 
 // The app is assembled by a factory, not at module level: tests can build it
-// with a different pool (or none at all) and importing the module never
-// opens connections
+// with a different pool-like handle (a pg.Pool in production, a PGlite
+// adapter in tests, or none at all) and importing the module never opens
+// connections
 export default (pool, options = {}) => {
   const publicDir = options.publicDir ?? path.resolve(import.meta.dirname, '../public');
   // Fail fast: @fastify/static only warns about a missing root, and without
@@ -26,7 +27,7 @@ export default (pool, options = {}) => {
 
   app.get('/api/health', async () => ({ status: 'ok' }));
 
-  registerCatalogRoutes(app);
+  registerCatalogRoutes(app, pool);
 
   registerErrorHandler(app);
 

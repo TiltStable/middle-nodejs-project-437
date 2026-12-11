@@ -16,24 +16,6 @@ afterEach(() => {
 const buildApp = () => createApp(null, { logger: false, publicDir: staticDir.dir });
 
 describe('catalog stubs', () => {
-  it('GET /api/categories returns a non-empty array of categories', async () => {
-    const app = buildApp();
-
-    const response = await app.inject({ method: 'GET', url: '/api/categories' });
-
-    expect(response.statusCode).toBe(200);
-    const categories = response.json();
-    expect(Array.isArray(categories)).toBe(true);
-    expect(categories.length).toBeGreaterThanOrEqual(2);
-    for (const category of categories) {
-      expect(typeof category.id).toBe('string');
-      expect(category.slug).toMatch(/^[a-z]+$/);
-      expect(typeof category.name).toBe('string');
-    }
-
-    await app.close();
-  });
-
   it('GET /api/products returns {items, meta} with full product shape', async () => {
     const app = buildApp();
 

@@ -1,10 +1,14 @@
 import { notFoundProblem, unauthorizedProblem } from '../errors.js';
-import { categories, promos, products } from '../stubs.js';
+import { promos, products } from '../stubs.js';
 
-// Catalog stubs: hardcoded lists shaped exactly like the contract. The
-// database step swaps these reads for queries
-export const registerCatalogRoutes = (app) => {
-  app.get('/api/categories', async () => categories);
+export const registerCatalogRoutes = (app, pool) => {
+  // Categories live in the database and are seeded at startup. Row ids are
+  // serial integers; the contract exposes strings, and coercion happens
+  // here — in the single place that builds the response
+  app.get('/api/categories', async () => {
+    const { rows } = await pool.query('SELECT id, slug, name FROM categories ORDER BY id');
+    return rows.map((row) => ({ id: String(row.id), slug: row.slug, name: row.name }));
+  });
 
   app.get('/api/products', async () => ({
     items: products,

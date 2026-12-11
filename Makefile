@@ -1,6 +1,6 @@
 PORT ?= 8080
 
-.PHONY: install setup build start lint test contract
+.PHONY: install setup build start lint test contract migrate seed
 
 install:
 	npm ci
@@ -21,3 +21,9 @@ test:
 
 contract:
 	npx tsp compile contract
+
+migrate:
+	node src/db/run.js migrate
+
+seed:
+	node src/db/run.js seed

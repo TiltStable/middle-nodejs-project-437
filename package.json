@@ -10,7 +10,9 @@
     "start": "node src/server.js",
     "build": "node scripts/build.js",
     "lint": "oxlint --deny-warnings src tests scripts && oxfmt --check src tests scripts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:migrate": "node src/db/run.js migrate",
+    "db:seed": "node src/db/run.js seed"
   },
   "dependencies": {
     "@fastify/static": "^11.0.0",
@@ -19,6 +21,7 @@
     "pg": "^8.23.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@typespec/compiler": "^1.19.0",
     "@typespec/http": "^1.19.0",
     "@typespec/openapi": "^1.19.0",
