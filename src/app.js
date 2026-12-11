@@ -8,6 +8,7 @@ import Fastify from 'fastify';
 import { notFoundProblem, registerErrorHandler } from './errors.js';
 import { registerAuthRoutes } from './routes/auth.js';
 import { registerCatalogRoutes } from './routes/catalog.js';
+import { registerOrdersRoutes } from './routes/orders.js';
 
 // The app is assembled by a factory, not at module level: tests can build it
 // with a different pool-like handle (a pg.Pool in production, a PGlite
@@ -35,6 +36,7 @@ export default (pool, options = {}) => {
 
   registerCatalogRoutes(app, pool);
   registerAuthRoutes(app, pool);
+  registerOrdersRoutes(app, pool);
 
   registerErrorHandler(app);
 

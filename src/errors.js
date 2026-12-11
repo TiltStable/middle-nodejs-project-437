@@ -4,6 +4,8 @@ const PROBLEM_TYPES = {
   validationError: '/problems/validation-error',
   emailTaken: '/problems/email-taken',
   invalidCredentials: '/problems/invalid-credentials',
+  addressRequired: '/problems/address-required',
+  unavailableItems: '/problems/unavailable-items',
   notFound: '/problems/not-found',
   unauthorized: '/problems/unauthorized',
   internalError: '/problems/internal-error',
@@ -24,6 +26,19 @@ export const emailTakenProblem = () =>
 
 export const invalidCredentialsProblem = () =>
   new HttpProblem(401, PROBLEM_TYPES.invalidCredentials, 'Invalid email or password');
+
+export const addressRequiredProblem = () =>
+  new HttpProblem(400, PROBLEM_TYPES.addressRequired, 'Delivery address is required');
+
+// A validation failure the framework schema cannot see (e.g. summed cart
+// quantities): same envelope as schema violations, custom message
+export const validationProblem = (message) =>
+  new HttpProblem(400, PROBLEM_TYPES.validationError, message);
+
+export const unavailableItemsProblem = (unavailableProductIds) =>
+  new HttpProblem(400, PROBLEM_TYPES.unavailableItems, 'Some products are unavailable', {
+    unavailableProductIds,
+  });
 
 export const unauthorizedProblem = () =>
   new HttpProblem(401, PROBLEM_TYPES.unauthorized, 'Authentication required');
