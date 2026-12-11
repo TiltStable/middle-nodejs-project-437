@@ -4,8 +4,15 @@ import { migrate } from './db/migrate.js';
 import { seedCatalog } from './db/seed.js';
 import { loadEnv } from './env.js';
 import { createPool } from './pool.js';
+import { initMonitoring } from './lib/monitoring.js';
 
 loadEnv();
+
+// Error monitoring comes up before any route exists: request-handling
+// 5xx are captured by the error handler. Startup failures (migrations,
+// seed, listen) stay loud in the logs — they crash the process either way.
+// No MONITORING_DSN → everything as before
+initMonitoring();
 
 const port = Number(process.env.PORT ?? 8080);
 

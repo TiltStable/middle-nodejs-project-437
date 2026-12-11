@@ -1,3 +1,5 @@
+import { captureMonitoringError } from './lib/monitoring.js';
+
 // Problem Details (RFC 9457): the single error envelope for the whole app.
 // The dictionary is closed — a new case starts with a contract edit.
 const PROBLEM_TYPES = {
@@ -61,6 +63,9 @@ export const registerErrorHandler = (app) => {
 
     const status = error.statusCode ?? 500;
     if (status >= 500) {
+      // The collector is the only place a production exception is truly
+      // seen: 4xx answers are normal API operation and must stay local
+      captureMonitoringError(error, { url: request.url, method: request.method });
       request.log.error(error);
       reply
         .code(500)
