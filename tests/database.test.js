@@ -55,6 +55,26 @@ describe('migrations', () => {
       expect(names).toContain(table);
     }
   });
+
+  it('enforce one promo block per product with a unique index', async () => {
+    const { rows } = await database.query(
+      `SELECT indexdef FROM pg_indexes
+       WHERE tablename = 'promo_blocks' AND indexdef LIKE 'CREATE UNIQUE%'`,
+    );
+    expect(rows.some((row) => row.indexdef.includes('product_id'))).toBe(true);
+
+    // the constraint itself rejects a second block on an occupied product
+    const occupied = await database.query(
+      'SELECT product_id FROM promo_blocks ORDER BY product_id LIMIT 1',
+    );
+    await expect(
+      database.query('INSERT INTO promo_blocks (title, text, product_id) VALUES ($1, $2, $3)', [
+        'Duplicate block',
+        'must not insert',
+        occupied.rows[0].product_id,
+      ]),
+    ).rejects.toMatchObject({ code: '23505' });
+  });
 });
 
 describe('catalog seed', () => {

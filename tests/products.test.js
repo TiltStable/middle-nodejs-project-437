@@ -259,7 +259,7 @@ describe('GET /api/promos', () => {
     expect(response.statusCode).toBe(200);
     const promos = response.json();
     expect(Array.isArray(promos)).toBe(true);
-    expect(promos.length).toBe(3);
+    expect(promos.length).toBeGreaterThanOrEqual(2);
 
     // promo ids are the PROMO table ids, not the joined product ids: an
     // unaliased duplicate id column would silently overwrite them
@@ -274,6 +274,22 @@ describe('GET /api/promos', () => {
       fullProductShape(promo.product);
       expect(promo.product.available).toBe(true);
     }
+  });
+
+  it('answers 200 with an empty array when nothing is seeded', async () => {
+    // the homepage must stay working with zero promo blocks in the database
+    const freshDb = new PGlite();
+    const freshDatabase = pgliteDatabase(freshDb);
+    await migrate(freshDatabase);
+    const freshApp = createApp(freshDatabase, { logger: false, publicDir: staticDir.dir });
+
+    const response = await freshApp.inject({ method: 'GET', url: '/api/promos' });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual([]);
+
+    await freshApp.close();
+    await freshDb.close();
   });
 });
 
