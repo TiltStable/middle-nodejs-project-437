@@ -1,10 +1,12 @@
 import { existsSync, statSync } from 'node:fs';
 import path from 'node:path';
 
+import cookie from '@fastify/cookie';
 import fastifyStatic from '@fastify/static';
 import Fastify from 'fastify';
 
 import { notFoundProblem, registerErrorHandler } from './errors.js';
+import { registerAuthRoutes } from './routes/auth.js';
 import { registerCatalogRoutes } from './routes/catalog.js';
 
 // The app is assembled by a factory, not at module level: tests can build it
@@ -23,11 +25,16 @@ export default (pool, options = {}) => {
 
   const app = Fastify({ logger: true, ...options });
 
+  // The session cookie is an opaque 256-bit random token, so it needs no
+  // signature and the plugin needs no secret: the app starts without one
+  app.register(cookie);
+
   app.register(fastifyStatic, { root: publicDir });
 
   app.get('/api/health', async () => ({ status: 'ok' }));
 
   registerCatalogRoutes(app, pool);
+  registerAuthRoutes(app, pool);
 
   registerErrorHandler(app);
 

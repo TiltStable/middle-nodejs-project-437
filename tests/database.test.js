@@ -34,11 +34,11 @@ describe('migrations', () => {
     const { rows } = await database.query(
       `SELECT count(*)::int AS n FROM information_schema.tables WHERE table_schema = 'public'`,
     );
-    // six domain tables + schema_migrations
-    expect(rows[0].n).toBe(7);
+    // seven domain tables + schema_migrations
+    expect(rows[0].n).toBe(8);
   });
 
-  it('create all six domain tables', async () => {
+  it('create all seven domain tables', async () => {
     const { rows } = await database.query(
       `SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'`,
     );
@@ -50,6 +50,7 @@ describe('migrations', () => {
       'users',
       'orders',
       'order_items',
+      'sessions',
     ]) {
       expect(names).toContain(table);
     }

@@ -2,6 +2,8 @@
 // The dictionary is closed — a new case starts with a contract edit.
 const PROBLEM_TYPES = {
   validationError: '/problems/validation-error',
+  emailTaken: '/problems/email-taken',
+  invalidCredentials: '/problems/invalid-credentials',
   notFound: '/problems/not-found',
   unauthorized: '/problems/unauthorized',
   internalError: '/problems/internal-error',
@@ -16,6 +18,12 @@ export class HttpProblem extends Error {
     this.problem = { status, type, title, ...extra };
   }
 }
+
+export const emailTakenProblem = () =>
+  new HttpProblem(409, PROBLEM_TYPES.emailTaken, 'Email is already registered');
+
+export const invalidCredentialsProblem = () =>
+  new HttpProblem(401, PROBLEM_TYPES.invalidCredentials, 'Invalid email or password');
 
 export const unauthorizedProblem = () =>
   new HttpProblem(401, PROBLEM_TYPES.unauthorized, 'Authentication required');

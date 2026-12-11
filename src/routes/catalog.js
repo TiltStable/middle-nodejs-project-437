@@ -1,4 +1,4 @@
-import { notFoundProblem, unauthorizedProblem } from '../errors.js';
+import { notFoundProblem } from '../errors.js';
 import { promos, products } from '../stubs.js';
 
 export const registerCatalogRoutes = (app, pool) => {
@@ -23,11 +23,5 @@ export const registerCatalogRoutes = (app, pool) => {
       throw notFoundProblem();
     }
     return product;
-  });
-
-  // No auth yet: an anonymous visitor is always unauthorized. A 200 with an
-  // empty body would leave the frontend stuck in its loading state
-  app.get('/api/me', async () => {
-    throw unauthorizedProblem();
   });
 };
