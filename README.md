@@ -3,6 +3,8 @@
 [![hexlet-check](https://github.com/TiltStable/middle-nodejs-project-437/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/TiltStable/middle-nodejs-project-437/actions)
 [![main](https://github.com/TiltStable/middle-nodejs-project-437/actions/workflows/main.yml/badge.svg)](https://github.com/TiltStable/middle-nodejs-project-437/actions/workflows/main.yml)
 
+**Живой магазин:** <https://bp437-store.onrender.com>
+
 Реализуйте бекенд интернет-магазина комплектующих: регистрацию и авторизацию, каталог с
 фильтрами и пагинацией, промо-блоки главной, оформление заказа и личный кабинет с историей.
 Фреймворк выбираете сами, данные храните в PostgreSQL. Фронтенд предоставляет Хекслет —
